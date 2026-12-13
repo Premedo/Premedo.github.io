@@ -1,31 +1,23 @@
 /* =========================================================================
-   DATA — every piece of content on the site lives here.
+   DATA — every piece of content on the site lives here. (Professional Edition)
 
-   ── WHERE DO I PUT MY PHOTOS? ─────────────────────────────────────────────
-   Drop image files into the assets/ folder using these exact paths.
-   If a file is missing, the site draws its own artwork instead — so it never
-   breaks, and you can add pictures one at a time.
+   This edition is strictly professional: profile, technical skills, featured
+   projects, experience / focus areas, and direct contact. No hobby content.
 
-     assets/profile.jpg              500 x 500   (square — your photo/avatar)
-     assets/anime/berserk.jpg        600 x 900   (2:3 poster)
-     assets/anime/mushoku.jpg        600 x 900
-     assets/anime/ponyo.jpg          600 x 900
-     assets/anime/nausicaa.jpg       600 x 900
-     assets/anime/marnie.jpg         600 x 900
-     assets/games/roblox.jpg         600 x 800   (3:4 card)
-     assets/games/cs2.jpg            600 x 800
-     assets/games/undertale.jpg      600 x 800
-     assets/games/deltarune.jpg      600 x 800
-     assets/games/mlbb.jpg           600 x 800
-
-   .png and .webp work too — just change the `img` value below to match.
+   ── PHOTOS ────────────────────────────────────────────────────────────────
+   Photos: assets/profile.jpg (500 x 500) and assets/cards/*.jpg (600 x 800)
+   are baked into js/photos.js as data URIs, which is what the 3D card
+   stands, panels and lightbox use (the 3D engine refuses file:// textures).
+   If a photo is missing, procedurally drawn Canvas2D artwork is used
+   instead — the site never breaks.
    ========================================================================= */
 
 const SIZES = {
-  anime:   { w: 600, h: 900 },   // 2:3
-  game:    { w: 600, h: 800 },   // 3:4
+  card:    { w: 600, h: 800 },   // 3:4 — gallery ring cards (skills + projects)
   profile: { w: 500, h: 500 }    // 1:1
 };
+
+const DRIVE_URL = 'https://drive.google.com/drive/folders/1jG21p7V88Bb3mU19w3qpWWd9RhHCb7Wn';
 
 const DATA = {
   identity: {
@@ -33,96 +25,182 @@ const DATA = {
     handle: 'AMIRHOSSEIN',
     suffix: '.dev',
     initials: 'AS',
-    age: 17,
     img: 'assets/profile.jpg',          // 500 x 500
-    tagline: 'Pro Gamer · Motion Designer · Builder',
+    tagline: 'Video Editor · Motion Designer · Digital Creator',
     github: 'Amirhossein41148',
     githubUrl: 'https://github.com/Amirhossein41148',
+    linkedin: 'amirhossein-safaei-dev',
+    linkedinUrl: 'https://www.linkedin.com/in/amirhossein-safaei-dev/',
+    telegram: 'AmirPrem',
     email: 'AmirhosseinSafaeiOG@gmail.com',
     bio: [
-      'Veteran gamer since childhood, now competing at a high level across shooters, MOBAs and story-driven RPGs.',
-      '4+ years editing video in Adobe Premiere Pro and Photoshop, 1+ year in After Effects — motion graphics, VFX compositing and full project delivery.',
-      'Builds software too: Harmonia is a cyberpunk/osu!-styled music player shipping on Linux, Windows and Android.'
+      'Video editor and motion designer with 4+ years in Adobe Premiere Pro and Photoshop, and 1+ year in After Effects — motion graphics, VFX compositing and complete project delivery for clients.',
+      'Digital creator: builder of Harmonia, a music player with a dark-themed UI, shipping on Linux, Windows and Android.',
+      'This portfolio is an interactive 3D showcase of that work — walk through the scene and browse the cards.'
     ],
     stats: [
-      { label: 'AGE',      value: '17' },
       { label: 'EDITING',  value: '4+ YRS' },
       { label: 'AFTER FX', value: '1+ YR' },
-      { label: 'RANK',     value: 'PRO' }
+      { label: 'TOOLS',    value: 'PR · AE · PS' },
+      { label: 'BASE',     value: 'MASHHAD, IR' }
     ]
   },
 
+  /* Skill matrix shown in the ABOUT panel. */
   skills: [
-    { name: 'Premiere Pro',    level: 92 },
-    { name: 'Photoshop',       level: 88 },
-    { name: 'After Effects',   level: 70 },
-    { name: 'Competitive FPS', level: 90 },
-    { name: 'Web / Three.js',  level: 62 }
+    { name: 'Premiere Pro',       level: 92 },
+    { name: 'Photoshop',          level: 88 },
+    { name: 'After Effects',      level: 70 },
+    { name: 'Motion Design',      level: 80 }
   ],
 
-  /* key    → art function in posters.js (used when img is missing)
-     img    → your picture, 600 x 800
-     accent → neon colour (number for three.js, css string for the DOM) */
-  games: [
-    { key:'roblox',    icon:'🟥', name:'ROBLOX',         note:'Building + play, 3+ yrs',
-      img:'assets/games/roblox.jpg',    accent:0xff3b3b, css:'#ff3b3b' },
-    { key:'cs2',       icon:'🎯', name:'CS2',            note:'Competitive FPS, aim main',
-      img:'assets/games/cs2.jpg',       accent:0xffa62e, css:'#ffa62e' },
-    { key:'undertale', icon:'💀', name:'UNDERTALE',      note:'Pacifist & genocide runs',
-      img:'assets/games/undertale.jpg', accent:0xd8d8ff, css:'#d8d8ff' },
-    { key:'deltarune', icon:'🌗', name:'DELTARUNE',      note:'Chapters 1–4, secret bosses',
-      img:'assets/games/deltarune.jpg', accent:0x8a5cff, css:'#8a5cff' },
-    { key:'mlbb',      icon:'⚔️', name:'MOBILE LEGENDS', note:'MOBA — jungle / roam',
-      img:'assets/games/mlbb.jpg',      accent:0x2ee6c5, css:'#2ee6c5' }
-  ],
+  /* Gallery ring cards. key → art in posters.js (PRO_CARD_SPECS, used as a
+     fallback) and img → the card photo in assets/cards/, also baked into
+     js/photos.js as a data URI (which is what actually displays everywhere). */
+  cards: {
+    skills: [
+      { key:'premiere',    title:'PREMIERE PRO',   sub:'Video Editing',
+        note:'4+ years — cuts, colour, sound design and full delivery',
+        img:'assets/cards/premiere-pro.jpg',
+        accent:0x9999ff, css:'#9999ff' },
+      { key:'photoshop',   title:'PHOTOSHOP',      sub:'Image & Design',
+        note:'Compositing, retouching, thumbnails and key art',
+        img:'assets/cards/photoshop.jpg',
+        accent:0x31a8ff, css:'#31a8ff' },
+      { key:'afterfx',     title:'AFTER EFFECTS',  sub:'Motion Graphics · VFX',
+        note:'1+ year — titles, VFX compositing and animation',
+        img:'assets/cards/after-effects.jpg',
+        accent:0xd291ff, css:'#d291ff' },
+      { key:'motion',      title:'MOTION DESIGN',  sub:'Animation & Visual Rhythm',
+        note:'Kinetic type, transitions and reactive visuals',
+        img:'assets/cards/motion-design.jpg',
+        accent:0xc98aa0, css:'#c98aa0' }
+    ],
+    projects: [
+      { key:'showreel',    title:'SHOWREEL',       sub:'Video Editing Samples',
+        note:'Selected editing and motion work — opens the Drive folder',
+        big:true, url:DRIVE_URL, cta:'Open Google Drive folder',
+        accent:0xc8a96a, css:'#c8a96a' },
+      { key:'harmonia',    title:'HARMONIA',       sub:'Music Player · v3.0.0',
+        note:'Music player with a dark-themed UI for Linux, Windows and Android',
+        img:'assets/cards/harmonia.jpg',
+        accent:0x7fb7bd, css:'#7fb7bd' },
+      { key:'portfolio3d', title:'3D PORTFOLIO',   sub:'Interactive 3D Showcase',
+        note:'This walkable 3D scene — a real-time 3D portfolio experience',
+        img:'assets/cards/3d-portfolio.jpg',
+        accent:0xa58fc4, css:'#a58fc4' }
+    ]
+  },
 
-  /* img → your poster, 600 x 900 */
-  anime: [
-    { key:'berserk',  title:'BERSERK',                sub:'Manga & Anime',
-      note:'Chibi Guts — cute take on the Black Swordsman',
-      img:'assets/anime/berserk.jpg',  accent:0xff2d55, css:'#ff2d55' },
-    { key:'mushoku',  title:'MUSHOKU TENSEI',         sub:'Rudeus — childhood arc',
-      note:'Little Rudeus with his staff',
-      img:'assets/anime/mushoku.jpg',  accent:0x3da9ff, css:'#3da9ff' },
-    { key:'ponyo',    title:'PONYO',                  sub:'Studio Ghibli · 2008',
-      note:'Ponyo on the cliff by the sea',
-      img:'assets/anime/ponyo.jpg',    accent:0xff5c8a, css:'#ff5c8a' },
-    { key:'nausicaa', title:'NAUSICAÄ',               sub:'Valley of the Wind · 1984',
-      note:'Glider, ohmu and golden sky',
-      img:'assets/anime/nausicaa.jpg', accent:0xffc42e, css:'#ffc42e' },
-    { key:'marnie',   title:'WHEN MARNIE WAS THERE',  sub:'Studio Ghibli · 2014',
-      note:'The marsh house under the moon',
-      img:'assets/anime/marnie.jpg',   accent:0x8ad7ff, css:'#8ad7ff' }
-  ],
-
+  /* Featured projects — panel list (the same work as the PROJECTS ring). */
   projects: [
+    {
+      name: 'VIDEO EDITING SAMPLES',
+      version: 'SHOWREEL',
+      desc: 'Selected video editing and motion design work, collected in one Google Drive folder.',
+      platforms: ['Google Drive', 'Video'],
+      url: DRIVE_URL,
+      cta: 'Open Google Drive folder',
+      accent: '#c8a96a'
+    },
     {
       name: 'HARMONIA',
       version: 'v3.0.0',
-      desc: 'A single-file music player with a cyberpunk + osu! inspired interface. Playlists, keyboard-driven navigation and a reactive visualiser.',
+      desc: 'A single-file music player with a dark-themed interface. Playlists, keyboard-driven navigation and a reactive visualiser.',
       platforms: ['Linux', 'Windows', 'Android'],
       url: 'https://github.com/Amirhossein41148/Harmonia',
-      accent: '#00f5ff'
+      accent: '#7fb7bd'
+    },
+    {
+      name: '3D PORTFOLIO',
+      version: 'INTERACTIVE SHOWCASE',
+      desc: 'A walkable real-time 3D portfolio: five walk-to sections, billboarded gallery rows, Canvas2D artwork, an ambient soundtrack and full desktop + mobile controls. An interactive showcase of editing, motion-design and creative-tech work.',
+      platforms: ['Web', 'Interactive 3D'],
+      url: 'https://github.com/Amirhossein41148/amirhossein-portfolio-pro',
+      accent: '#a58fc4'
     }
   ],
 
-  contact: [
-    { icon:'⌘', label:'GITHUB', value:'Amirhossein41148',
-      href:'https://github.com/Amirhossein41148' },
-    { icon:'✉', label:'EMAIL',  value:'AmirhosseinSafaeiOG@gmail.com',
-      href:'mailto:AmirhosseinSafaeiOG@gmail.com' }
+  /* Experience / credentials / focus areas — EXPERIENCE panel. */
+  experience: [
+    {
+      title: 'VIDEO EDITING & MOTION DESIGN',
+      meta: '4+ YEARS · PREMIERE PRO / PHOTOSHOP / AFTER EFFECTS',
+      points: [
+        'End-to-end project delivery: edit, colour, sound, graphics and export.',
+        'Motion graphics and VFX compositing in After Effects (1+ year).',
+        'Design work in Photoshop: compositing, key art and thumbnails.'
+      ]
+    },
+    {
+      title: 'CREATIVE TECH PROJECTS',
+      meta: 'HARMONIA · INTERACTIVE 3D PORTFOLIO',
+      points: [
+        'Harmonia: a music player with a dark-themed UI, shipped for Linux, Windows and Android.',
+        'This portfolio: an interactive 3D showcase presenting editing and motion work in a walkable plaza.',
+        'Ongoing creative-tech experiments published as open source on GitHub.'
+      ]
+    },
+    {
+      title: 'SOFTWARE & OPEN SOURCE',
+      meta: 'GITHUB · CROSS-PLATFORM SHIPPING',
+      points: [
+        'Harmonia music player shipped for Linux, Windows and Android.',
+        'All public work is open source on GitHub under Amirhossein41148.'
+      ]
+    }
   ],
 
-  /* Zones you can walk to. x/z are world coords, radius = auto-open distance.
-     gallery: 'anime' | 'games' | null — which card ring stands here. */
+  focus: ['Motion graphics & VFX', 'Video editing for creators & brands', 'Creative tech & interactive showcases', 'Visual storytelling'],
+
+
+  /* Zones you can walk to — an axial layout, not a pentagon: ABOUT on the
+     north axis, the two gallery wings east/west, EXPERIENCE and CONTACT on
+     the southern diagonals. x/z are world coords, radius = auto-open
+     distance. gallery rows: card i of n sits at (cx,cz) + (ax,az) *
+     (i - (n-1)/2) * gap. view: per-zone camera framing (cam/look/fov)
+     consumed by World.teleportTo. Order = warp keys 1-5 and nav order. */
   nodes: [
-    { id:'about',    label:'ABOUT',    x:  0, z:-16, colour:0x00f5ff, radius:5, gallery:null    },
-    { id:'games',    label:'GAMES',    x: 24, z: -2, colour:0xff006e, radius:6, gallery:'games' },
-    { id:'anime',    label:'ANIME',    x:  0, z: 24, colour:0xbf00ff, radius:6, gallery:'anime' },
-    { id:'projects', label:'PROJECTS', x:-24, z: -2, colour:0xffbe0b, radius:5, gallery:null    },
-    { id:'contact',  label:'CONTACT',  x:-16, z: 20, colour:0x00ff9d, radius:5, gallery:null    }
+    { id:'about',      label:'ABOUT',      x:  0, z:-40, colour:0xc8a96a, radius:7, gallery:null,
+      view:{ cam:[0,-30], look:[0,3.0,-40], fov:70 } },
+    { id:'skills',     label:'SKILLS',     x:-36, z: -6, colour:0xc8a96a, radius:6, gallery:'skills',
+      row:{ cx:-46, cz:-6, ax:0, az:1, gap:8 },
+      view:{ cam:[-26,-6], look:[-46,2.6,-6], fov:72 } },
+    { id:'projects',   label:'PROJECTS',   x: 36, z: -6, colour:0xc8a96a, radius:6, gallery:'projects',
+      row:{ cx:46, cz:-6, ax:0, az:1, gap:9 },
+      view:{ cam:[26,-6], look:[46,2.6,-6], fov:72 } },
+    { id:'experience', label:'EXPERIENCE', x:-26, z: 28, colour:0xc8a96a, radius:6, gallery:null,
+      view:{ cam:[-19.9,21.4], look:[-26,3.0,28], fov:70 } },
+    { id:'contact',    label:'CONTACT',    x: 26, z: 28, colour:0xc8a96a, radius:6, gallery:null,
+      view:{ cam:[19.9,21.4], look:[26,3.0,28], fov:70 } }
   ]
 };
+
+/* Contact links are built FROM identity, so every URL exists exactly
+   once in this file (in identity, above). The UI renders these four as
+   identical buttons with brand icons. */
+DATA.contact = [
+  { key:'email',    label:'Email',    value: DATA.identity.email,
+    href: 'mailto:' + DATA.identity.email, icon: 'gmail' },
+  { key:'github',   label:'GitHub',   value: DATA.identity.github,
+    href: DATA.identity.githubUrl, icon: 'github' },
+  { key:'linkedin', label:'LinkedIn', value: DATA.identity.linkedin,
+    href: DATA.identity.linkedinUrl, icon: 'linkedin' },
+  { key:'telegram', label:'Telegram', value: '@' + DATA.identity.telegram,
+    href: 'https://t.me/' + DATA.identity.telegram, icon: 'telegram' }
+];
+DATA.driveUrl = DRIVE_URL;
+
+/* Project gallery cards inherit the outbound URL of their panel article,
+   so the lightbox action button works on them too — and the URL still
+   exists exactly once (in DATA.projects). Skill cards deliberately get
+   no url: they have nothing external to open. */
+const _cardArticle = { harmonia: 'HARMONIA', portfolio3d: '3D PORTFOLIO' };
+DATA.cards.projects.forEach(c => {
+  if (c.url) return;
+  const p = DATA.projects.find(x => x.name === _cardArticle[c.key]);
+  if (p) { c.url = p.url; c.cta = p.cta || 'Open on GitHub'; }
+});
 
 window.DATA = DATA;
 window.SIZES = SIZES;

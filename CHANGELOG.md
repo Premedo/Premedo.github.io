@@ -1,54 +1,45 @@
 # Changelog
 
-## v1.1 — functional fixes & deployment portability
+## 3.1.0 — gallery hall & first-visit clarity
 
-A maintenance release: no content, visual or layout changes. Everything below
-is a behaviour fix backported from the Professional Edition's audit, plus
-deployment portability hardening.
+- **Gallery hall.** Resolution governor, POT mipmapped textures, a dedicated
+  gallery hall and a centre light pool rework the walkable scene.
+- **First-visit clarity.** Zero-confusion first entry, a showreel entry point
+  and a unified contact panel; Back-to-overview overlap and Contact panel
+  overflow fixes on desktop.
+- **Official domain.** Canonical and `og:url` point to
+  `https://premedo.github.io/`; all asset paths stay relative/root-portable.
 
-### Mobile
-- **Minimap no longer covers the top nav buttons.** The radar sat at a fixed
-  `top: 92px` under the top bar, but the wrapped mobile bar is ~230px tall, so
-  the map landed on the SKILLS / EXPERIENCE / CONTACT buttons. It now lives in
-  the free bottom-right corner on phones (joystick owns bottom-left), in both
-  portrait and landscape, and the top bar stacks above it.
-- **Panel close (✕) works again on phones.** The panel started at 104px while
-  the wrapped top bar is up to ~200px tall, so the ✕ sat under the bar and taps
-  hit the bar instead. While a panel is open at ≤900px the bar now collapses to
-  its logo row, and the phone panel top offset is 64px.
+## 3.0.0 — formal redesign
 
-### Navigation & panels
-- **A nav click / number key no longer closes the panel it just opened.**
-  Teleports claim their destination and proximity stays hands-off until the
-  player walks >2 units from the landing spot (`navHold`).
-- **Zone enter/leave hysteresis** (enter at `radius`, leave at `radius + 1.5`)
-  stops panel flicker when standing on a zone edge.
-- **A panel closed by hand (✕) stays closed** while you remain in its zone;
-  it can reopen only after you have fully left the zone.
+- **Axial gallery layout.** The five sections (About, Skills, Projects,
+  Experience, Contact) now sit on a spacious axial plan — Skills and
+  Projects as straight card rows on the east/west wings — with a matte
+  floor, soft horizon backdrop, floor hairlines for wayfinding, and
+  floating zone labels with nothing built underneath them.
+- **Cinematic navigation.** Nav tabs, keys `1–5` and mobile taps glide
+  the camera to each section (letterbox bars, destination reveal, intro
+  glide) instead of teleporting; `Esc` cancels a flight first, walking
+  input cancels too, and a reduced-motion fade path is kept.
+- **Real ambient soundtrack.** The procedural music engine is gone. A
+  recorded track (`assets/audio/ambient.mp3`, ≈60s) plays through a
+  dual-deck equal-power crossfade loop — off by default, lazy-loaded
+  only on the first sound-on gesture, with `file://` direct playback,
+  Media Session controls, and a first-gesture startup fix so a restored
+  "on" choice is audible immediately.
+- **Contact fixes.** The contact section shows one primary email button
+  plus the GitHub card (the duplicate email entry was removed), with
+  the footer "Open to freelance video editing and motion design work."
+- **Formal visual system.** Near-black surfaces, one champagne accent,
+  self-hosted Manrope / Inter / JetBrains Mono, no game-style UI
+  elements; boot-error card restyled to the same palette.
+- **2.x bug fixes carried in:** navigation-vs-proximity panel fights,
+  Android audio unlock, graphics-context-loss toast, font-race label
+  redraws, mobile minimap/panel overlap fixes, and root-domain
+  portability (relative paths, `.nojekyll`).
 
-### Audio
-- **Android unlock fixed.** The music button painted from a sticky flag set by
-  the first touch of any kind; a context created on `touchstart` is routinely
-  born suspended, so the music stayed silent. Unlock now listens only to valid
-  activations (`touchend`, `pointerup`, `click`, `keydown`), keeps listening
-  until the context is really `running`, and the button paints from the real
-  context state. iOS `interrupted` recovers via `statechange` /
-  `visibilitychange`. The synth engine and the music itself are unchanged.
+## 2.0.0
 
-### Graphics robustness
-- **Context loss after the first frame is no longer fatal-looking.** It shows
-  a non-fatal toast ("Graphics paused — reconnecting…"), hides on restore, and
-  offers a reload button if the context is still gone after 5s. Boot-time
-  failures keep the existing error path.
-- **Init listeners are registered once** (`_bound` guard): the low-tier retry
-  no longer stacks duplicate resize / context handlers.
-
-### Fonts
-- **Zone labels and card art no longer bake in a fallback font.** Boot waits
-  (max 2.5s) for Orbitron/Rajdhani before the first paint, and zone label
-  textures re-render on `document.fonts.ready`.
-
-### Deployment portability
-- Added `.nojekyll`.
-- Every local `href`/`src` in `index.html` is now explicitly `./`-relative, so
-  the same build runs at a domain root and under any subpath.
+- Professional edition of the portfolio: honest identity (Video Editor ·
+  Motion Designer · Digital Creator), professional sections only, new
+  contact email, custom card photography.

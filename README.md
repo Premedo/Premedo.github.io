@@ -1,237 +1,116 @@
-# AMIRHOSSEIN.dev — Cyberpunk 3D Portfolio
+# Amirhossein Safaei — Portfolio (Formal Edition)
 
-A walkable neon city, rendered in real time with Three.js. You are not scrolling a
-page — you are standing in a plaza, and the sections of the portfolio are glowing
-pillars you walk up to. Gallery rings behind two of the pillars hold card stands
-you can walk around and open full size.
+The professional portfolio of **Amirhossein Safaei** — Video Editor · Motion
+Designer · Digital Creator — presented as a walkable, real-time 3D scene.
 
-🔗 **Live:** https://premedo.github.io/
+Five sections: **About · Skills · Projects · Experience · Contact**.
+Featured work: **Harmonia** (music player for Linux, Windows and Android) and
+this **3D Portfolio** itself.
 
----
+Zero build step. Plain vanilla JavaScript + WebGL (Three.js r128, vendored in
+`vendor/`). No bundler, no framework, no CDN runtime dependencies, no external
+font requests.
 
-## What it actually is
+## Design system
 
-Plain **vanilla JavaScript** — no framework, no bundler, no build step, no
-transpiler. Five global scripts and one vendored copy of Three.js, loaded with
-ordinary `<script>` tags in dependency order. The site is a static folder: open
-`index.html` and it runs.
+- **Palette** — near-black surfaces (`#0a0c10` / `#10131a`), hairline borders
+  (`rgba(255,255,255,.10)`), one restrained accent (`#c8a96a`). Per-card brand
+  colours appear only as a 1px frame with a capped glow.
+- **Type** — self-hosted, `font-display: swap`:
+  - *Manrope* 600/700 — headings
+  - *Inter* 400/500 — body
+  - *JetBrains Mono* 400 — metadata (visible with `?debug=1`)
+  - Files: `assets/fonts/{manrope-600,manrope-700,inter-400,inter-500,jetbrains-mono-400}.woff2`
+    (latin subsets, OFL licensed, via Fontsource). Declared in `css/style.css`.
+- Native cursor, no overlay effects on the UI layer; the lightbox is a smooth
+  FLIP zoom with a `prefers-reduced-motion` path. Post-processing can be
+  reduced from the help overlay ("Reduce effects", shortcut `B`).
 
-| | |
-|---|---|
-| Rendering | Three.js **r128** (vendored, `vendor/three.min.js`) |
-| Post-processing | EffectComposer + UnrealBloom, RGB-shift, film grain (vendored) |
-| Artwork | Canvas2D, drawn procedurally at runtime |
-| Audio | Web Audio API, synthesised at runtime |
-| UI | Hand-written CSS, custom properties for theming |
-| Dependencies at runtime | **none** |
-| Dependencies at build | **none — there is no build** |
-| npm | dev-only: `jsdom` + `@napi-rs/canvas` for the test suite |
+## Run it
 
-**There is no Web3, no wallet, no blockchain code, and no backend.** If you were
-told otherwise, that was wrong — I searched for it. See *Security* below.
+Serve the folder over HTTP (the scripts are classic scripts, not modules,
+but HTTP is the supported path — among other things the soundtrack uses
+its Web Audio graph there, while `file://` falls back to direct playback):
 
----
+    python -m http.server 8080
+    # → http://localhost:8080/
 
-## Features
+## Deploy
 
-- **Walkable 3D city.** WASD + mouse-look with pointer lock on desktop; analogue
-  joystick + drag-to-look on touch. Head bob, sprint, FOV kick, invisible bounds.
-- **Zone pillars.** Walk into one and its panel opens by itself. Keys `1`–`5`
-  warp between them.
-- **Card galleries.** Anime and game cards stand on pedestals in rings, each
-  billboarding to face you so text is never mirrored.
-- **Card lightbox.** Tap or click any card — in a panel or out in the ring — and
-  it flies to the centre of the screen at full size with a glitch burst, then
-  flies back to exactly where it came from.
-- **Procedural artwork.** Every card has hand-coded Canvas2D art (chibi Guts, the
-  Möwe glider, the CS2 crosshair…). It is the fallback whenever a photo is
-  missing, so a card is never blank and nothing can 404.
-- **Your own photos.** Drop images into `assets/` and they replace the drawn art.
-- **Generated soundtrack.** A synthwave loop built from oscillators and filters —
-  no audio file, nothing copyrighted, zero bytes downloaded.
-- **Quality tiers chosen by capability, not user agent.** The GPU is asked what
-  it can take, and particle counts, light budget, bloom resolution and pixel
-  ratio follow.
-- **Live minimap** with tower footprints, gallery rings and a view cone.
-- **Boot guard.** Any failure — no WebGL, a missing folder, a shader that will
-  not link — produces a readable on-screen report instead of a black screen.
+The same build runs at a domain root **and** under any subpath: every local
+reference is `./`-relative and `.nojekyll` is included.
 
----
+- **User site (root):** push this tree to a repo named `<username>.github.io`
+  and enable Pages (branch `main`, folder `/ (root)`).
+- **Project site (subpath):** enable Pages on any repo — no changes needed.
 
-## Running it locally
+## Layout
 
-No install and no build are required to *view* the site. Any static server works:
+The scene is an axial gallery on a 120-unit plaza (bounds ±60, spawn at
+`(0, 36)` facing north). Zone centres, in navigation order:
 
-```bash
-# Python (present on most systems)
-python -m http.server 8080
-# then open http://localhost:8080
+| # | Section | Centre (x, z) | Notes |
+|---|---|---|---|
+| 1 | About | (0, −40) | North axis, facing the spawn |
+| 2 | Skills | (−36, −6) | Card row along x = −46 (z −18, −10, −2, 6) |
+| 3 | Projects | (36, −6) | Card row along x = 46 (z −10.5, −1.5) |
+| 4 | Experience | (−26, 28) | South-west |
+| 5 | Contact | (26, 28) | South-east |
 
-# or, via npm
-npm start          # runs the same python server on :8080
-```
+Floating labels mark each zone (nothing is built underneath them);
+champagne hairlines on the floor connect the central medallion to every
+zone. The minimap mirrors the same layout.
 
-`file://` also works — the site is designed for it, which is why the photos are
-baked (see below) — but a server is closer to production and avoids browser
-file-origin restrictions.
+## URL flags
 
-Installing the dev dependencies is only needed to run the tests or re-bake photos:
-
-```bash
-npm ci             # exact versions from package-lock.json
-npm test           # full suite, 13 runs across 7 simulated device profiles
-```
-
-### URL switches
-
-| | |
-|---|---|
-| `?mobile=1` / `?mobile=0` | force the touch or desktop UI |
-| `?fx=low` … `?fx=ultra` | force a quality tier |
-
----
-
-## Adding your own photos
-
-Pictures live in `assets/`. Filenames must match the `img:` values in
-`js/data.js`:
-
-```
-assets/profile.jpg          500x500   your avatar
-assets/anime/berserk.jpg    600x900   2:3 poster
-assets/anime/mushoku.jpg    600x900
-assets/anime/ponyo.jpg      600x900
-assets/anime/nausicaa.jpg   600x900
-assets/anime/marnie.jpg     600x900
-assets/games/roblox.jpg     600x800   3:4 card
-assets/games/cs2.jpg        600x800
-assets/games/undertale.jpg  600x800
-assets/games/deltarune.jpg  600x800
-assets/games/mlbb.jpg       600x800
-```
-
-Sizes are targets, not limits — anything larger is centre-cropped to the ratio.
-After adding or replacing a picture, run:
-
-```bash
-npm run photos:bake
-```
-
-**Why the bake step is not optional for the 3D stands.** A photo loaded from a
-`file://` URL taints any canvas it is drawn into, and WebGL refuses a tainted
-canvas — `texImage2D` throws `SecurityError`, on both the raw `<img>` and the
-canvas route. No HTTP header can fix a `file://` URL. So the flat cards in the
-panels can show your photo directly (display never needs pixel readback), but the
-textured stands in the 3D world cannot. `npm run photos:bake` re-encodes each
-picture into `js/photos.js` as a `data:` URI, which counts as same-origin and
-uploads to the GPU cleanly — from `file://` and from a server, on desktop and on
-Android alike. `assets/` remains the source of truth; `js/photos.js` is
-generated and should not be hand-edited.
-
----
-
-## Project structure
-
-```
-index.html            markup, boot guard, script tags in dependency order
-css/style.css         all styling; palette and layout tokens in :root
-js/data.js            ALL CONTENT — bio, skills, cards, zones, photo paths
-js/photos.js          GENERATED by npm run photos:bake — photos as data URIs
-js/posters.js         procedural card art + the image loader with fallback
-js/world.js           Three.js scene, GPU probe, quality tiers, controller
-js/lightbox.js        the card zoom, its FLIP flight and glitch burst
-js/ui.js              panels, HUD, minimap, mobile joystick and look pad
-js/audio.js           the generated synthwave soundtrack (Web Audio)
-js/main.js            boot sequence, input wiring, render loop
-vendor/               Three.js r128 + 5 post-processing passes, all offline
-assets/               your pictures (source of truth for the bake)
-test/                 the test suite and the offline render/bake tools
-```
-
-Editing content means editing `js/data.js` — nothing else. Adding an entry to
-`DATA.anime` or `DATA.games` creates the panel card and the 3D stand, and the
-gallery ring re-spaces itself.
-
----
+- `?debug=1` — show the minimap read-out (coordinates / fps / tier).
+- `?fx=low|mid|high|ultra` — force a quality tier (default: auto-detected).
+- `?mobile=1` — force the mobile controls on a desktop browser.
+- `?intro=0` — skip the opening camera glide.
 
 ## Controls
 
-**Desktop** — click to enter, `W A S D` walk, mouse looks, `Shift` sprints,
-`1`–`5` warp, click a card to open it, `B` toggles effects, `M` toggles music,
-`H` shows help, `Esc` releases the mouse then closes.
+- **Desktop:** WASD / arrows to move, mouse (click to lock) to look,
+  `1–5` fly to a section, `M` sound, `B` reduce effects, `H` help, `Esc` close.
+- **Phone:** left joystick to move (RUN = sprint), drag to look,
+  double-tap a section to open/close its panel, tap a card for the
+  full-size view.
+- Walk into a section and its panel opens; panels can also be opened from the
+  top navigation. Add `?debug=1` to the URL to show the minimap read-out
+  (coordinates / fps / quality tier).
 
-**Touch** — left joystick walks (further = faster), `RUN` toggles sprint, drag
-anywhere to look, tap a card to open it, double-tap to open/close a panel.
+## Audio
 
----
+The background soundtrack is a single real track, `assets/audio/ambient.mp3`
+(MP3, stereo, ≈60 seconds, **≤3.5MB budget**): a quiet, narrow-dynamics
+ambient piece with no beat and no build, produced to about −22 LUFS. It is **off by
+default** and lazy-loaded — nothing is fetched until the visitor turns
+sound on with the speaker button (or `M`); the choice persists in
+localStorage.
 
-## Tests
+Playback loops seamlessly with a **dual-deck equal-power crossfade**: two
+media elements alternate, and the next pass fades in over the last `XF`
+seconds (8s by default; if a replacement track is shorter than `3 × XF`,
+the crossfade clamps automatically to `duration / 4`). Over HTTP(S) the
+decks run through a Web Audio graph (per-deck gains into a master gain);
+on `file://` the player detects the protocol and plays directly with
+stepped volume fades instead.
 
-`npm test` runs 13 headless suites — no browser needed, jsdom plus a fake WebGL
-context. They exist because this project has repeatedly been broken by things
-that are invisible on a developer's desktop.
+To replace the track: drop the new file at `assets/audio/ambient.mp3`
+(same budget and loudness character), then bump `TRACK_VERSION` in
+`js/audio.js` so returning visitors fetch the new file instead of a
+cached copy. Working level and crossfade length are the `LEVEL` and `XF`
+constants next to it. Track metadata lives in `assets/audio/README.md`.
 
-| | |
-|---|---|
-| `npm run test:dom` | DOM assembly, card sizes, photo wiring, world graph, movement, HUD |
-| `npm run test:mobile` | the same, with a touch user agent and coarse pointer |
-| `npm run test:weak` / `test:mid` | a GPU reporting 256 / 320 fragment uniform vectors |
-| `npm run test:onectx` | a WebView that hands out exactly one WebGL context |
-| `npm run test:nogl` | no WebGL at all — the failure must be *reported*, not silent |
-| `npm run test:three` | boots against the real vendored Three.js |
-| `npm run test:standalone` | builds the single-file bundle and boots it from `file://` |
-| `npm run test:orphan` | `index.html` alone with no `css/`, `js/`, `vendor/` |
-| `npm run test:hittest` | touch z-order: buttons must beat the full-screen look pad |
-| `npm run test:lightbox` | the card zoom, and that a card canvas is never lost |
+## Photos
 
-Offline tools: `npm run posters` renders every card to PNG, `npm run minimap`
-renders the minimap at all breakpoints, `npm run photos` proves the cover-crop,
-`npm run bundle` produces a single self-contained `.html`.
+Card and profile photos live in `assets/` and are also baked into
+`js/photos.js` as data URIs (what the 3D stands, panels and lightbox actually
+display, since the engine refuses `file://` textures). To change a photo:
+replace the file in `assets/`, re-bake it at the documented size (profile
+500×500, cards 600×800) and update its entry in `js/photos.js`.
 
----
+## Contact
 
-## Deployment
-
-The repository *is* the website. No build, no CI, no output directory.
-
-**GitHub Pages:** push to `main`, then Settings → Pages → Source: *Deploy from a
-branch* → `main` / `/ (root)`.
-
-Every path in the project is **relative** (`css/style.css`, `js/main.js`,
-`assets/anime/berserk.jpg`) — there is not one root-relative `/…` reference — so
-the site works unchanged at a repository subpath like
-`https://premedo.github.io/`, at a custom domain, or from a local
-folder. The only outbound request is Google Fonts, and it is deliberately
-non-blocking: if it never arrives, the layout falls back to `system-ui` and the
-page still renders immediately.
-
----
-
-## Security
-
-There are no secrets in this repository, and there is nowhere for one to hide:
-no backend, no API calls, no authentication, no wallet, no analytics. The only
-personal data present is what belongs on a portfolio — a name, a GitHub handle
-and a public email address, all in `js/data.js`.
-
-Worth stating plainly, since it is a common misunderstanding: **anything shipped
-to a browser is public.** If this project ever gains an API key, it cannot be
-hidden in frontend JavaScript — it would need a server or a restricted,
-domain-locked, publishable key.
-
----
-
-## Browser support
-
-Chrome, Edge, Firefox and Safari, desktop and mobile, with WebGL available.
-Where WebGL is missing or the GPU refuses the scene, the boot guard explains
-why on the page and offers a reduced-quality reload. The scene targets WebGL 1
-compatibility — non-power-of-two textures are configured for it, which is
-required by most Android browsers.
-
----
-
-## License
-
-MIT. The code is free to reuse. The photographs in `assets/` are not mine to
-license — replace them with your own.
+**AmirhosseinSafaeiOG@gmail.com** · GitHub:
+[Amirhossein41148](https://github.com/Amirhossein41148)

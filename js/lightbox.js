@@ -1,10 +1,10 @@
 /* =========================================================================
    LIGHTBOX — tap a card, it flies to the middle of the screen, full size,
-   with a glitch + neon burst. Tap ✕ (or Esc, or the backdrop) and it flies
+   with a smooth FLIP flight. Tap ✕ (or Esc, or the backdrop) and it flies
    back to exactly where it came from.
 
    Works for BOTH entry points:
-     • a card in the ANIME / GAMES panel  → flies from that thumbnail
+     • a card in a SKILLS / PROJECTS panel  → flies from that thumbnail
      • a stand out in the gallery ring    → flies from the stand's projected
        screen position, so it still comes "from its place in the shelf"
 
@@ -32,14 +32,14 @@ const Lightbox = {
   canvas: null,
   _busy: false,
   _lastFocus: null,
-  _glitchT: null,
 
   init() {
     const $ = s => document.querySelector(s);
     this.el = {
       box: $('#lightbox'), card: $('#lbCard'), art: $('#lbArt'),
       title: $('#lbTitle'), sub: $('#lbSub'), note: $('#lbNote'),
-      tag: $('#lbTag'), close: $('#lbClose'), scrim: $('#lbScrim')
+      tag: $('#lbTag'), close: $('#lbClose'), scrim: $('#lbScrim'),
+      link: $('#lbLink')
     };
     if (!this.el.box) return;
 
@@ -68,7 +68,7 @@ const Lightbox = {
                 makes the picture fly back to where the stand actually is. */
   open(kind, key, srcEl, rectFn) {
     if (this._busy || this.openKey === key) return;
-    const list = kind === 'anime' ? DATA.anime : DATA.games;
+    const list = (DATA.cards && DATA.cards[kind]) || [];
     const entry = list.find(x => x.key === key);
     if (!entry || !this.el.box) return;
 
@@ -78,11 +78,28 @@ const Lightbox = {
     this._lastFocus = document.activeElement;
 
     // ---- text + accent
-    this.el.card.style.setProperty('--accent', entry.css || '#00f5ff');
+    this.el.card.style.setProperty('--accent', entry.css || '#c8a96a');
     this.el.title.textContent = entry.title || entry.name || key.toUpperCase();
     this.el.sub.textContent = entry.sub || entry.note || '';
     this.el.note.textContent = (entry.sub && entry.note) ? entry.note : '';
     this.el.note.hidden = !this.el.note.textContent;
+
+    /* The action button exists ONLY for a card with a genuine external
+       URL (the showreel's Drive folder, project repos). Skill cards have
+       none: the button stays hidden AND href-less, so it is neither
+       visible, focusable nor clickable. The [hidden] CSS rule makes the
+       hiding real — .btn's display used to override the attribute. */
+    if (this.el.link) {
+      const url = (typeof entry.url === 'string') ? entry.url : '';
+      if (/^(https?:\/\/|mailto:)/i.test(url)) {
+        this.el.link.href = url;
+        this.el.link.textContent = entry.cta || 'Open link';
+        this.el.link.hidden = false;
+      } else {
+        this.el.link.hidden = true;
+        this.el.link.removeAttribute('href');
+      }
+    }
 
     /* ---- move the real canvas in.
        Even when the tap came from a 3D stand, the canvas used is the PANEL
@@ -90,7 +107,7 @@ const Lightbox = {
        that is allowed to contain your actual photo (the texture copy has to come
        from js/photos.js — see the note in world.js). */
     this.slot = srcEl || document.querySelector(
-      `[data-${kind === 'anime' ? 'anime' : 'game'}="${key}"] .art-slot`);
+      `[data-kind="${kind}"][data-key="${key}"] .art-slot`);
     this.canvas = this.slot ? this.slot.querySelector('canvas') : null;
     this.el.tag.hidden = !(this.canvas && this.canvas._usedImage);
     if (this.canvas) this.el.art.appendChild(this.canvas);
@@ -108,7 +125,6 @@ const Lightbox = {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         this.el.box.classList.add('flying');
-        this._glitch();
       });
     });
 
@@ -177,18 +193,6 @@ const Lightbox = {
     card.style.setProperty('--fr', tilt);
   },
 
-  /* The glitch burst. 260ms — long enough to register, short enough that it
-     still reads as an artifact rather than a rendering bug. */
-  _glitch() {
-    const box = this.el.box;
-    box.classList.remove('glitch');
-    // force a reflow so the animation restarts even on a rapid re-open
-    void box.offsetWidth;
-    box.classList.add('glitch');
-    clearTimeout(this._glitchT);
-    this._glitchT = setTimeout(() => box.classList.remove('glitch'), 300);
-  },
-
   /* -------------------------------------------------------------- closing */
   close() {
     if (!this.openKey || this._busy) return;
@@ -200,11 +204,10 @@ const Lightbox = {
 
     box.classList.remove('flying');
     box.classList.add('closing');
-    this._glitch();
     if (window.Audio2) Audio2.blip(false);
 
     const finish = () => {
-      box.classList.remove('open', 'closing', 'glitch');
+      box.classList.remove('open', 'closing');
       box.setAttribute('aria-hidden', 'true');
       document.body.classList.remove('lightbox-open');
 

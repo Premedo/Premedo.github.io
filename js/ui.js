@@ -4,6 +4,15 @@
    when present and the drawn artwork stands in when they're not.
    ========================================================================= */
 
+/* Brand icons for the contact buttons: official simple-icons glyphs,
+   drawn in currentColor at 21px. One map, used by every contact button. */
+const ICONS = {
+  gmail:    '<svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg>',
+  github:   '<svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>',
+  linkedin: '<svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>',
+  telegram: '<svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>'
+};
+
 const UI = {
   el: {}, current: null, minimapCtx: null,
   fpsSamples: [], lastFpsPaint: 0,
@@ -14,11 +23,10 @@ const UI = {
     this.el = {
       loader: $('#loader'), loadBar: $('#loadBar'), loadStat: $('#loadStat'),
       hud: $('#hud'), nav: $('#nav'), panels: $('#panels'),
-      hint: $('#hint'), lockNote: $('#lockNote'),
+      hint: $('#hint'), firstHint: $('#firstHint'), overviewBtn: $('#overviewBtn'),
       minimap: $('#minimap'), coords: $('#coords'), fps: $('#fps'), zone: $('#zone'),
       tierline: $('#tierline'), radar: $('#radar'),
-      cursor: $('#cursor'), dot: $('#cursorDot'),
-      bloomBtn: $('#bloomBtn'), helpBtn: $('#helpBtn'), help: $('#help'),
+      fxToggle: $('#fxToggle'), helpBtn: $('#helpBtn'), help: $('#help'),
       joy: $('#joy'), joyKnob: $('#joyKnob'), joyWrap: $('#joyWrap'),
       sprintBtn: $('#sprintBtn'), lookPad: $('#lookPad'), mobileBar: $('#mobileBar')
     };
@@ -26,10 +34,13 @@ const UI = {
     this.minimapCtx = this.el.minimap.getContext('2d');
     this._sizeMinimap();
     addEventListener('resize', () => this._sizeMinimap());
+    if (new URLSearchParams(location.search).get('debug') === '1') document.body.classList.add('debug');
     this._buildNav();
     this._buildPanels();
-    this._wireCursor();
     this._wireButtons();
+    let hintSeen = false;
+    try { hintSeen = !!localStorage.getItem('amirhossein.hint'); } catch (e) { /* storage may refuse */ }
+    if (!hintSeen && this.el.firstHint) this.el.firstHint.classList.remove('hidden');
     if (IS_MOBILE) this._enableMobile();
   },
 
@@ -54,6 +65,13 @@ const UI = {
     }
   },
 
+  /* One-time hint: hide it and remember, so it never nags twice. Called
+     by its own × button and by the first successful navigation. */
+  dismissHint() {
+    if (this.el.firstHint) this.el.firstHint.classList.add('hidden');
+    try { localStorage.setItem('amirhossein.hint', '1'); } catch (e) { /* storage may refuse */ }
+  },
+
   setProgress(pct, msg) {
     this.el.loadBar.style.width = Math.min(100, pct) + '%';
     if (msg) this.el.loadStat.textContent = msg;
@@ -71,10 +89,17 @@ const UI = {
       const a = document.createElement('button');
       a.className = 'nav-item';
       a.dataset.section = n.id;
-      a.innerHTML = `<span class="nav-key">${i + 1}</span>${n.label}`;
-      a.addEventListener('click', () => { World.teleportTo(n.id); this.openPanel(n.id); });
+      a.textContent = n.label;
+      a.addEventListener('click', () => { this.dismissHint(); World.flyTo(n.id); });   // the flight opens the panel on approach
       frag.appendChild(a);
     });
+    const sr = document.createElement('button');
+    sr.className = 'nav-item nav-showreel';
+    sr.dataset.section = 'projects';
+    sr.textContent = 'Showreel';
+    sr.setAttribute('aria-label', 'Showreel — video editing samples');
+    sr.addEventListener('click', () => { this.dismissHint(); World.flyTo('projects'); });
+    frag.appendChild(sr);
     this.el.nav.appendChild(frag);
   },
 
@@ -85,12 +110,11 @@ const UI = {
   },
 
   /* ------------------------------------------------------------ panels */
-  _panelShell(id, title, statusText, dotClass, bodyHTML) {
+  _panelShell(id, title, bodyHTML) {
     return `
       <section class="panel" id="panel-${id}" data-panel="${id}" aria-hidden="true">
         <header class="panel-head">
-          <h2>// ${title}</h2>
-          <div class="panel-status"><i class="dot ${dotClass}"></i><span>${statusText}</span></div>
+          <h2>${title}</h2>
           <button class="panel-x" data-close aria-label="close">✕</button>
         </header>
         <div class="panel-body">${bodyHTML}</div>
@@ -102,12 +126,12 @@ const UI = {
     const html = [];
 
     /* ABOUT — 500x500 profile slot */
-    html.push(this._panelShell('about', 'USER_PROFILE', 'ONLINE', 'online', `
+    html.push(this._panelShell('about', 'About', `
       <div class="idcard">
         <div class="avatar-wrap">
           <span class="avatar-ring"></span>
           <div class="avatar-slot" data-card="profile" data-key="profile"
-               data-src="${D.identity.img}" data-w="${SIZES.profile.w}" data-h="${SIZES.profile.h}"></div>
+               data-src="${(typeof PHOTOS !== 'undefined' && PHOTOS.profile) || D.identity.img}" data-w="${SIZES.profile.w}" data-h="${SIZES.profile.h}"></div>
         </div>
         <div class="idmeta">
           <h3>${D.identity.name}</h3>
@@ -119,9 +143,9 @@ const UI = {
           </div>
         </div>
       </div>
-      <h4 class="sub">// BIO</h4>
+      <h4 class="sub">Bio</h4>
       ${D.identity.bio.map(p => `<p class="bio">${p}</p>`).join('')}
-      <h4 class="sub">// SKILL_MATRIX</h4>
+      <h4 class="sub">Skills</h4>
       <div class="skills">
         ${D.skills.map(s => `
           <div class="skill">
@@ -130,61 +154,61 @@ const UI = {
           </div>`).join('')}
       </div>`));
 
-    /* GAMES — 600x800 cards, same treatment as anime */
-    html.push(this._panelShell('games', 'FAVORITE_GAMES', 'PLAYING', 'gaming', `
-      <p class="hintline">Game stands ring the <b>GAMES</b> pillar in-world. Cards always turn to face you.</p>
+    /* SKILLS — 600x800 professional cards, ringed around the SKILLS section */
+    html.push(this._panelShell('skills', 'Skills', `
+      <p class="hintline">Skill cards stand in a ring around the Skills section. Cards always turn to face you.</p>
       <div class="grid2 card-grid">
-        ${D.games.map(g => `
-          <figure class="card art game" data-game="${g.key}" style="--accent:${g.css}">
-            <div class="art-slot ratio-34" data-card="game" data-key="${g.key}"
-                 data-src="${g.img}" data-w="${SIZES.game.w}" data-h="${SIZES.game.h}"></div>
+        ${D.cards.skills.map(g => `
+          <figure class="card art" data-kind="skills" data-key="${g.key}" style="--accent:${g.css}">
+            <div class="art-slot ratio-34" data-card="skills" data-key="${g.key}"
+                 data-src="${(typeof PHOTOS !== 'undefined' && PHOTOS[g.key]) || g.img || ''}" data-w="${SIZES.card.w}" data-h="${SIZES.card.h}"></div>
             <figcaption>
-              <h4>${g.icon} ${g.name}</h4>
+              <h4>${g.title}</h4>
               <p>${g.note}</p>
             </figcaption>
           </figure>`).join('')}
       </div>`));
 
-    /* ANIME — 600x900 cards */
-    html.push(this._panelShell('anime', 'ANIME_SHELF', 'WATCHING', 'anime', `
-      <p class="hintline">Walk the gallery ring behind the <b>ANIME</b> pillar to see these full size.</p>
-      <div class="grid2 card-grid">
-        ${D.anime.map(a => `
-          <figure class="card art anime" data-anime="${a.key}" style="--accent:${a.css}">
-            <div class="art-slot ratio-23" data-card="anime" data-key="${a.key}"
-                 data-src="${a.img}" data-w="${SIZES.anime.w}" data-h="${SIZES.anime.h}"></div>
-            <figcaption>
-              <h4>${a.title}</h4>
-              <p>${a.sub}</p>
-              <small>${a.note}</small>
-            </figcaption>
-          </figure>`).join('')}
-      </div>`));
+    /* EXPERIENCE — credentials, track record and focus areas */
+    html.push(this._panelShell('experience', 'Experience', `
+      ${D.experience.map(x => `
+        <article class="proj">
+          <div class="proj-head"><h4>${x.title}</h4></div>
+          <p class="hintline">${x.meta}</p>
+          ${x.points.map(pt => `<p class="bio">▸ ${pt}</p>`).join('')}
+        </article>`).join('')}
+      <h4 class="sub">Focus areas</h4>
+      <div class="plats">${D.focus.map(f => `<span class="plat">${f}</span>`).join('')}</div>`));
 
     /* PROJECTS */
-    html.push(this._panelShell('projects', 'PROJECTS', 'SHIPPING', 'project', `
+    html.push(this._panelShell('projects', 'Projects', `
       ${D.projects.map(p => `
         <article class="proj" style="--accent:${p.accent}">
           <div class="proj-head"><h4>${p.name}</h4><span class="ver">${p.version}</span></div>
           <p>${p.desc}</p>
           <div class="plats">${p.platforms.map(x => `<span class="plat">${x}</span>`).join('')}</div>
-          <a class="btn" href="${p.url}" target="_blank" rel="noopener">Open on GitHub →</a>
+          <a class="btn" href="${p.url}" target="_blank" rel="noopener noreferrer">${p.cta || 'Open on GitHub →'}</a>
         </article>`).join('')}
-      <a class="ghline" href="${D.identity.githubUrl}" target="_blank" rel="noopener">
-        <span class="ghi">⌘</span> github.com/${D.identity.github}
-      </a>`));
+      <h4 class="sub">Project cards</h4>
+      <div class="grid2 card-grid">
+        ${D.cards.projects.map(g => `
+          <figure class="card art" data-kind="projects" data-key="${g.key}" style="--accent:${g.css}">
+            <div class="art-slot ratio-34" data-card="projects" data-key="${g.key}"
+                 data-src="${(typeof PHOTOS !== 'undefined' && PHOTOS[g.key]) || g.img || ''}" data-w="${SIZES.card.w}" data-h="${SIZES.card.h}"></div>
+            <figcaption>
+              <h4>${g.title}</h4>
+              <p>${g.note}</p>
+            </figcaption>
+          </figure>`).join('')}
+      </div>`));
 
-    /* CONTACT */
-    html.push(this._panelShell('contact', 'CONTACT', 'REACHABLE', 'contact', `
-      <div class="grid2">
+    /* CONTACT — four identical champagne buttons, one per channel */
+    html.push(this._panelShell('contact', 'Contact', `
+      <div class="contact-grid">
         ${D.contact.map(c => `
-          <a class="card contact" href="${c.href}" target="_blank" rel="noopener">
-            <span class="gicon">${c.icon}</span>
-            <h4>${c.label}</h4>
-            <p>${c.value}</p>
-          </a>`).join('')}
+          <a class="btn contact-btn" href="${c.href}" aria-label="${c.label} — ${c.value}"${c.key === 'email' ? '' : ' target="_blank" rel="noopener noreferrer"'}>${ICONS[c.icon] || ''}<span>${c.value}</span></a>`).join('')}
       </div>
-      <p class="hintline">Open to collabs on editing, game content and web/3D builds.</p>`));
+      <p class="hintline">Open to freelance video editing and motion design work.</p>`));
 
     this.el.panels.innerHTML = html.join('');
     this._fillArtSlots();
@@ -197,8 +221,8 @@ const UI = {
        any future re-render, and keyboard-operable because a card is not a
        <button>: Enter/Space must do what a tap does. */
     this.el.panels.querySelectorAll('.card.art').forEach(fig => {
-      const key = fig.dataset.anime || fig.dataset.game;
-      const kind = fig.dataset.anime ? 'anime' : 'games';
+      const key = fig.dataset.key;
+      const kind = fig.dataset.kind;
       fig.setAttribute('tabindex', '0');
       fig.setAttribute('role', 'button');
       fig.setAttribute('aria-label', 'open ' + key + ' full size');
@@ -222,7 +246,7 @@ const UI = {
       const h = parseInt(slot.dataset.h, 10);
 
       /* forTexture:false — this canvas is only ever DISPLAYED, never uploaded
-         to WebGL, so a file:// photo tainting it is harmless. That is why your
+         to GPU 3D, so a file:// photo tainting it is harmless. That is why your
          photos still appear in the panels even when the page is opened straight
          from the folder with no server. */
       const cv = makeCard(key, src, w, h, (canvas, usedImage) => {
@@ -244,7 +268,11 @@ const UI = {
     });
     this.current = id;
     this._setNavActive(id);
-    // lets the CSS hide the lock note + key hints so they can never sit on
+    // Back-to-overview appears once a zone has been entered and stays
+    // until it is used — closing the panel must not take it away (on a
+    // phone the panel covers the button, so it is needed right after).
+    if (this.el.overviewBtn) this.el.overviewBtn.classList.remove('hidden');
+    // lets the CSS hide the first-visit hint + key hints so they can never sit on
     // top of the panel text you're trying to read
     document.body.classList.add('panel-open');
     const node = DATA.nodes.find(n => n.id === id);
@@ -269,24 +297,26 @@ const UI = {
     this.el.zone.textContent = 'OPEN PLAZA';
   },
 
-  /* ------------------------------------------------------------ cursor */
-  _wireCursor() {
-    if (IS_MOBILE) return;
-    addEventListener('mousemove', e => {
-      this.el.cursor.style.transform = `translate(${e.clientX - 13}px,${e.clientY - 13}px)`;
-      this.el.dot.style.transform = `translate(${e.clientX - 2.5}px,${e.clientY - 2.5}px)`;
-    });
-    document.addEventListener('mouseover', e => {
-      const int = e.target.closest('a,button,.card,.nav-item');
-      this.el.cursor.classList.toggle('big', !!int);
-    });
+  /* The effects toggle lives in the help overlay (the topbar stays clean);
+     the B shortcut calls syncFx too, so the label never drifts. */
+  syncFx(on) {
+    if (!this.el.fxToggle) return;
+    this.el.fxToggle.textContent = on ? 'Reduce effects: Off' : 'Reduce effects: On';
+    this.el.fxToggle.setAttribute('aria-pressed', on ? 'false' : 'true');
   },
 
   _wireButtons() {
-    this.el.bloomBtn.addEventListener('click', () => {
-      const on = World.toggleBloom();
-      this.el.bloomBtn.textContent = on ? 'FX ON' : 'FX OFF';
-      this.el.bloomBtn.classList.toggle('off', !on);
+    if (this.el.overviewBtn) {
+      this.el.overviewBtn.addEventListener('click', () => {
+        this.el.overviewBtn.classList.add('hidden');
+        this.closePanel(true);
+        World.overview();
+      });
+    }
+    const fhX = document.getElementById('firstHintX');
+    if (fhX) fhX.addEventListener('click', () => this.dismissHint());
+    this.el.fxToggle.addEventListener('click', () => {
+      this.syncFx(World.toggleBloom());
     });
     this.el.helpBtn.addEventListener('click', () => this.el.help.classList.toggle('open'));
     this.el.help.addEventListener('click', e => {
@@ -296,13 +326,15 @@ const UI = {
 
   setLocked(locked) {
     if (IS_MOBILE) return;
-    // Never show the lock note over an open panel — that was the bug where
-    // pressing Esc to scroll the ABOUT text popped a badge over the words.
-    const suppress = locked || !!this.current;
-    this.el.lockNote.classList.toggle('hidden', suppress);
+    // While the pointer is trapped the first-visit hint would be dead
+    // weight in the middle of the view — hide it (not a dismissal:
+    // releasing the lock brings it back if it was never closed).
+    if (this.el.firstHint) {
+      let seen = false;
+      try { seen = !!localStorage.getItem('amirhossein.hint'); } catch (e) { /* ignore */ }
+      this.el.firstHint.classList.toggle('hidden', locked || seen);
+    }
     this.el.hint.classList.toggle('dim', locked);
-    this.el.cursor.classList.toggle('hidden', locked);
-    this.el.dot.classList.toggle('hidden', locked);
   },
 
   /* ═════════════════════════ MOBILE CONTROLS ═════════════════════════
@@ -313,7 +345,6 @@ const UI = {
   _enableMobile() {
     document.body.classList.add('is-mobile');
     this.el.mobileBar.classList.remove('hidden');
-    this.el.lockNote.classList.add('hidden');
 
     const joy = this.el.joy, knob = this.el.joyKnob;
     let radius = 52, cx = 0, cy = 0, id = null;
@@ -353,6 +384,7 @@ const UI = {
     };
 
     joy.addEventListener('touchstart', e => {
+      if (World.flight || World.introFlight) World.cancelFlight('input');
       measure();
       id = e.changedTouches[0].identifier;
       move(e.changedTouches[0]);
@@ -385,6 +417,7 @@ const UI = {
     let tapX = 0, tapY = 0, tapT = 0, moved = 0;
 
     pad.addEventListener('touchstart', e => {
+      if (World.flight || World.introFlight) World.cancelFlight('input');
       const t = e.changedTouches[0];
       lookId = t.identifier; lx = t.clientX; ly = t.clientY;
       tapX = t.clientX; tapY = t.clientY; tapT = Date.now(); moved = 0;
@@ -409,6 +442,13 @@ const UI = {
       if (moved > 12 || Date.now() - tapT > 350) return;      // that was a drag
       const t = e.changedTouches[0];
       if (!t) return;
+      const label = World.pickLabel(t.clientX, t.clientY);
+      if (label) {
+        this.dismissHint();
+        World.flyTo(label);
+        tapT = 0;              // consumed
+        return;
+      }
       const hit = World.pickCard(t.clientX, t.clientY);
       if (hit) {
         Lightbox.open(hit.kind, hit.key, null,
@@ -442,11 +482,8 @@ const UI = {
     const L = this.mapCss || S;           // logical (CSS) size
     const k = S / 240;                    // detail scale factor
 
-    /* The map has to cover MORE than the walkable area or the city is invisible:
-       you can only walk within ±52, but the tower rings live at radius 68-120.
-       Mapping only the bounds meant every tower footprint fell off-canvas and
-       the map looked empty. E = 80 shows the inner tower ring surrounding the
-       plaza while the walkable area still fills ~65% of the map. */
+    /* The map covers more than the walkable area (±60) so the boundary,
+       zones and gallery rings sit in context. */
     const E = CFG.mapExtent;
     const B = CFG.bounds;
     const toPx = v => ((v + E) / (E * 2)) * S;
@@ -454,74 +491,60 @@ const UI = {
     c.clearRect(0, 0, S, S);
 
     // backdrop with a soft radial falloff
-    c.fillStyle = 'rgba(4,4,12,.82)';
+    c.fillStyle = 'rgba(10,12,16,.85)';
     c.fillRect(0, 0, S, S);
     const rg = c.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
-    rg.addColorStop(0, 'rgba(0,245,255,.07)');
-    rg.addColorStop(1, 'rgba(0,245,255,0)');
+    rg.addColorStop(0, 'rgba(255,255,255,.05)');
+    rg.addColorStop(1, 'rgba(255,255,255,0)');
     c.fillStyle = rg;
     c.fillRect(0, 0, S, S);
 
     // grid: minor + major
     const cells = L >= 200 ? 12 : 8;
     c.lineWidth = 1;
-    c.strokeStyle = 'rgba(0,245,255,.08)';
+    c.strokeStyle = 'rgba(255,255,255,.05)';
     for (let i = 1; i < cells; i++) {
       const p = (i / cells) * S;
       c.beginPath(); c.moveTo(p, 0); c.lineTo(p, S); c.stroke();
       c.beginPath(); c.moveTo(0, p); c.lineTo(S, p); c.stroke();
     }
-    c.strokeStyle = 'rgba(0,245,255,.17)';
+    c.strokeStyle = 'rgba(255,255,255,.10)';
     c.beginPath(); c.moveTo(S / 2, 0); c.lineTo(S / 2, S); c.stroke();
     c.beginPath(); c.moveTo(0, S / 2); c.lineTo(S, S / 2); c.stroke();
 
-    /* Concentric guides at the tower-ring radii. These are what make the map
-       read as a city plan rather than a field of scattered blocks. */
-    if (L >= 140) {
-      c.strokeStyle = 'rgba(130,155,215,.26)';
-      [68, 92, 120].forEach(r => {
-        c.beginPath();
-        c.arc(toPx(0), toPx(0), (r / (E * 2)) * S, 0, Math.PI * 2);
-        c.stroke();
-      });
-    }
-
     // the walkable boundary — shows where the invisible wall is
     const b0 = toPx(-B), b1 = toPx(B);
-    c.strokeStyle = 'rgba(0,245,255,.30)';
+    c.strokeStyle = 'rgba(255,255,255,.28)';
     c.setLineDash([4 * k, 4 * k]);
     c.strokeRect(b0, b0, b1 - b0, b1 - b0);
     c.setLineDash([]);
 
-    // tower footprints — gives the map a real city feel
-    if (World.towerFootprints && L >= 118) {
-      World.towerFootprints.forEach(t => {
-        const x = toPx(t.x), y = toPx(t.z);
-        const w = Math.max(2, (t.w / (E * 2)) * S);
-        const d = Math.max(2, (t.d / (E * 2)) * S);
-        // cull on the rect's real extent — culling on the centre alone still
-        // queued rects that fell completely outside the canvas
-        if (x + w / 2 < 0 || x - w / 2 > S || y + d / 2 < 0 || y - d / 2 > S) return;
-        // taller towers read brighter, which gives the plan a sense of skyline
-        const a = 0.22 + Math.min(t.h / 80, 1) * 0.30;
-        c.fillStyle = `rgba(150,170,235,${a.toFixed(3)})`;
-        c.fillRect(x - w / 2, y - d / 2, w, d);
-      });
-    }
+    // axial wayfinding hairlines (champagne, faint)
+    c.strokeStyle = 'rgba(200,169,106,.12)';
+    c.lineWidth = 1;
+    DATA.nodes.forEach(n => {
+      const d = Math.hypot(n.x, n.z);
+      if (d < 17) return;
+      const ux = n.x / d, uz = n.z / d;
+      c.beginPath();
+      c.moveTo(toPx(ux * 16.5), toPx(uz * 16.5));
+      c.lineTo(toPx(ux * (d - n.radius)), toPx(uz * (d - n.radius)));
+      c.stroke();
+    });
+    c.beginPath(); c.moveTo(toPx(0), toPx(16.5)); c.lineTo(toPx(0), toPx(34)); c.stroke();
 
-    // gallery ring guides
-    if (L >= 170) {
-      DATA.nodes.forEach(n => {
-        if (!n.gallery) return;
-        const R = n.gallery === 'anime' ? 10.5 : 9.6;
-        c.strokeStyle = '#' + n.colour.toString(16).padStart(6, '0') + '33';
-        c.setLineDash([3 * k, 3 * k]);
-        c.beginPath();
-        c.arc(toPx(n.x), toPx(n.z), (R / (E * 2)) * S, 0, Math.PI * 2);
-        c.stroke();
-        c.setLineDash([]);
-      });
-    }
+    // gallery runways: thin rectangles under each card row
+    DATA.nodes.forEach(n => {
+      if (!n.gallery || !n.row) return;
+      const list = DATA.cards[n.gallery];
+      const rowLen = (list.length - 1) * n.row.gap + 6;
+      const wWorld = n.row.az === 1 ? 7 : rowLen;
+      const hWorld = n.row.az === 1 ? rowLen : 7;
+      const x = toPx(n.row.cx), y = toPx(n.row.cz);
+      const w = (wWorld / (E * 2)) * S, h = (hWorld / (E * 2)) * S;
+      c.strokeStyle = 'rgba(200,169,106,.22)';
+      c.strokeRect(x - w / 2, y - h / 2, w, h);
+    });
 
     // card stands
     World.cards.forEach(cd => {
@@ -532,7 +555,7 @@ const UI = {
       c.fillRect(x - s / 2, y - s / 2, s, s);
     });
 
-    // zone pillars + trigger radius + label
+    // zone columns + trigger radius + label
     DATA.nodes.forEach(n => {
       const hex = '#' + n.colour.toString(16).padStart(6, '0');
       const x = toPx(n.x), y = toPx(n.z);
@@ -553,21 +576,70 @@ const UI = {
       c.fill();
       c.restore();
 
-      if (L >= 160) {
-        // labels get a dark halo so they stay readable over tower footprints
-        const fs = Math.max(7, Math.round(7.5 * k));
-        c.font = `700 ${fs}px Orbitron, system-ui, sans-serif`;
-        c.textAlign = 'center';
-        c.textBaseline = 'middle';
-        const ly = y - 10 * k;
-        c.lineWidth = Math.max(2, 3 * k);
-        c.strokeStyle = 'rgba(2,2,8,.9)';
-        c.strokeText(n.label, x, ly);
-        c.fillStyle = active ? hex : 'rgba(214,226,255,.78)';
-        c.fillText(n.label, x, ly);
-        c.lineWidth = 1;
-      }
     });
+
+    /* Zone labels: collision-aware placement. Candidates in order —
+       outward (right-aligned ending 7k left of the dot for x<-8,
+       left-aligned starting 7k right for x>8, centred above for the
+       axis) — then above, below, inward. A candidate is rejected if it
+       leaves the canvas or touches a placed label or any dot. On small
+       maps, numerals (nav order) replace the words. */
+    const dotPx = DATA.nodes.map(n => ({ x: toPx(n.x), y: toPx(n.z), r: 4.4 * k }));
+    if (L >= 160) {
+      const fs = Math.max(7, Math.round(7.5 * k));
+      c.font = `700 ${fs}px Manrope, "Segoe UI", system-ui, sans-serif`;
+      c.textBaseline = 'middle';
+      const placed = [];
+      const hits = (r) => placed.some(q =>
+        r.x < q.x + q.w && r.x + r.w > q.x && r.y < q.y + q.h && r.y + r.h > q.y) ||
+        dotPx.some(d => r.x - 2 * k < d.x + d.r && r.x + r.w + 2 * k > d.x - d.r &&
+                         r.y - 2 * k < d.y + d.r && r.y + r.h + 2 * k > d.y - d.r);
+      DATA.nodes.forEach(n => {
+        const hex = '#' + n.colour.toString(16).padStart(6, '0');
+        const active = UI.current === n.id;
+        const dx = toPx(n.x), dy = toPx(n.z);
+        const w = c.measureText(n.label).width, h = fs + 2 * k;
+        const cand = [];
+        if (n.x < -8) cand.push({ x: dx - 7 * k - w, y: dy - h / 2, align: 'left' });
+        else if (n.x > 8) cand.push({ x: dx + 7 * k, y: dy - h / 2, align: 'left' });
+        else cand.push({ x: dx - w / 2, y: dy - 10 * k - h / 2, align: 'left' });
+        cand.push({ x: dx - w / 2, y: dy - 10 * k - h / 2, align: 'left' });
+        cand.push({ x: dx - w / 2, y: dy + 10 * k - h / 2, align: 'left' });
+        if (n.x < -8) cand.push({ x: dx + 7 * k, y: dy - h / 2, align: 'left' });
+        else if (n.x > 8) cand.push({ x: dx - 7 * k - w, y: dy - h / 2, align: 'left' });
+        else cand.push({ x: dx - w / 2, y: dy + 10 * k - h / 2, align: 'left' });
+        let pick = null;
+        for (const cd of cand) {
+          const r = { x: cd.x, y: cd.y, w, h };
+          if (r.x < 2 || r.y < 2 || r.x + r.w > S - 2 || r.y + r.h > S - 2) continue;
+          if (hits(r)) continue;
+          pick = cd; break;
+        }
+        if (!pick) pick = cand[0];
+        placed.push({ x: pick.x, y: pick.y, w, h });
+        c.textAlign = 'left';
+        c.lineWidth = Math.max(2, 3 * k);
+        c.strokeStyle = 'rgba(10,12,16,.9)';
+        c.strokeText(n.label, pick.x, pick.y + h / 2);
+        c.fillStyle = active ? hex : 'rgba(236,235,230,.8)';
+        c.fillText(n.label, pick.x, pick.y + h / 2);
+        c.lineWidth = 1;
+      });
+    } else {
+      const fs = Math.max(7, Math.round(7 * k));
+      c.font = `700 ${fs}px Manrope, "Segoe UI", system-ui, sans-serif`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      DATA.nodes.forEach((n, idx) => {
+        const x = toPx(n.x) + 5 * k, y = toPx(n.z) - 5 * k;
+        c.lineWidth = Math.max(2, 3 * k);
+        c.strokeStyle = 'rgba(10,12,16,.9)';
+        c.strokeText(String(idx + 1), x, y);
+        c.fillStyle = 'rgba(236,235,230,.85)';
+        c.fillText(String(idx + 1), x, y);
+        c.lineWidth = 1;
+      });
+    }
 
     // player: view cone + arrow
     const px = toPx(World.camera.position.x), py = toPx(World.camera.position.z);
@@ -577,8 +649,8 @@ const UI = {
 
     const coneR = 30 * k;
     const cg = c.createRadialGradient(0, 0, 0, 0, 0, coneR);
-    cg.addColorStop(0, 'rgba(255,190,11,.34)');
-    cg.addColorStop(1, 'rgba(255,190,11,0)');
+    cg.addColorStop(0, 'rgba(200,169,106,.30)');
+    cg.addColorStop(1, 'rgba(200,169,106,0)');
     c.fillStyle = cg;
     c.beginPath();
     c.moveTo(0, 0);
@@ -587,9 +659,9 @@ const UI = {
     c.fill();
 
     c.save();
-    c.shadowColor = '#ffbe0b';
+    c.shadowColor = '#c8a96a';
     c.shadowBlur = 9 * k;
-    c.fillStyle = '#ffbe0b';
+    c.fillStyle = '#c8a96a';
     c.beginPath();
     c.moveTo(0, -6 * k);
     c.lineTo(4.4 * k, 4.4 * k);
@@ -601,7 +673,7 @@ const UI = {
     c.restore();
 
     // frame on top of everything
-    c.strokeStyle = 'rgba(0,245,255,.4)';
+    c.strokeStyle = 'rgba(255,255,255,.14)';
     c.lineWidth = 1;
     c.strokeRect(0.5, 0.5, S - 1, S - 1);
   },

@@ -12,18 +12,18 @@
     // route through the boot guard so the report carries the full diagnostics
     if (window.__bootFail) { window.__bootFail(msg, detail); return; }
     const l = document.getElementById('loadStat');
-    if (l) { l.textContent = msg; l.style.color = '#ff5c7a'; }
+    if (l) { l.textContent = msg; l.style.color = '#d97a7a'; }
     console.error('[boot]', msg, detail || '');
   }
 
   if (typeof THREE === 'undefined') {
-    fail('Three.js failed to load.',
+    fail('The 3D engine failed to load.',
          'Check that the vendor/ folder sits next to index.html and that you are serving over http (not file://).');
     return;
   }
 
   /* Zone labels (world.js) and card art (posters.js) are painted to canvas
-     with Orbitron/Rajdhani. Painted before the webfont arrives, that text is
+     with Manrope/Inter. Painted before the webfont arrives, that text is
      baked in the fallback font for the life of the page — so give the fonts
      a bounded chance to land BEFORE anything is drawn. Never longer than
      2.5s, and a font failure must never block boot. Labels additionally
@@ -31,8 +31,8 @@
   try {
     await Promise.race([
       Promise.all([
-        document.fonts.load('700 76px Orbitron'),
-        document.fonts.load('500 20px Rajdhani')
+        document.fonts.load('700 76px Manrope'),
+        document.fonts.load('500 20px Inter')
       ]),
       new Promise(r => setTimeout(r, 2500))
     ]);
@@ -52,13 +52,9 @@
   }
 
   const steps = [
-    ['Compiling shaders…', 12],
-    ['Building city grid…', 28],
-    ['Raising towers…', 44],
-    ['Painting cards…', 60],
-    ['Wiring neon…', 76],
-    ['Calibrating controls…', 92],
-    ['Ready.', 100]
+    ['Loading scene', 30],
+    ['Preparing cards', 65],
+    ['Ready', 100]
   ];
 
   let stepI = 0;
@@ -105,32 +101,73 @@
     document.fonts.ready.then(() => { if (World.ready) World.refreshLabels(); });
   }
 
-  /* ------------------------------------------------------- pointer lock */
+  /* ------------------------------------------- pointing, dragging, lock
+     The scene is fully usable with NO pointer lock and NO keys: click a
+     floating label or a section name to fly there, drag to look, scroll
+     to move. Pointer lock survives only as the optional walk mode — the
+     lock button in the top bar or the L key — and a plain canvas click
+     NEVER engages it. */
+  let wantLock = null;
   if (!IS_MOBILE) {
-    /* A click has two possible meanings on the canvas: "grab the mouse and
-       walk" or "open the card I just clicked". Cards win — otherwise a stand
-       could never be opened with a mouse, because the first click would always
-       be eaten by the pointer-lock request. */
-    const wantLock = () => {
+    wantLock = () => {
       if (!World.locked && canvas.requestPointerLock) canvas.requestPointerLock();
     };
 
-    canvas.addEventListener('click', (e) => {
-      if (Lightbox.isOpen()) return;
-      // While the pointer is locked the cursor is centred, so a click cannot be
-      // aimed at anything — go straight to walking.
-      if (!World.locked) {
-        const hit = World.pickCard(e.clientX, e.clientY);
-        if (hit) {
-          // a function, so the flight target is re-projected on close
-          Lightbox.open(hit.kind, hit.key, null,
-            () => World.cardScreenRect(hit.card));
-          return;
-        }
-      }
-      wantLock();
+    /* A press or a scroll on the canvas is the mouse saying "I drive now":
+       it cancels any cinematic flight before the click logic runs. */
+    canvas.addEventListener('mousedown', () => {
+      if (World.flight || World.introFlight) World.cancelFlight('input');
     });
-    document.getElementById('lockNote').addEventListener('click', wantLock);
+    canvas.addEventListener('wheel', e => {
+      if (World.flight || World.introFlight) { World.cancelFlight('input'); return; }
+      if (!World.locked) World.dolly(-Math.sign(e.deltaY) * 1.5);
+    }, { passive: true });
+
+    /* Drag to look around; hover raycasts the floating labels for the
+       pointer cursor + highlight. A drag that actually moved must not
+       turn into a click pick on release. */
+    let drag = null, dragMoved = false, lastHover = 0;
+    canvas.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || World.locked) return;
+      drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY };
+      dragMoved = false;
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (drag && !World.locked) {
+        if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) dragMoved = true;
+        World.look(e.clientX - drag.x, e.clientY - drag.y, 0.0038);
+        drag.x = e.clientX; drag.y = e.clientY;
+        return;
+      }
+      if (World.locked) return;
+      const now = performance.now();
+      if (now - lastHover < 70) return;
+      lastHover = now;
+      const id = World.pickLabel(e.clientX, e.clientY);
+      World.hoverLabel = id;
+      canvas.style.cursor = id ? 'pointer' : '';
+    });
+    addEventListener('pointerup', () => { drag = null; });
+    canvas.addEventListener('pointerleave', () => { World.hoverLabel = null; canvas.style.cursor = ''; });
+
+    canvas.addEventListener('click', e => {
+      if (Lightbox.isOpen()) return;
+      if (World.locked) return;              // locked clicks are walk input
+      if (dragMoved) { dragMoved = false; return; }
+      const label = World.pickLabel(e.clientX, e.clientY);
+      if (label) { UI.dismissHint(); World.flyTo(label); return; }
+      const hit = World.pickCard(e.clientX, e.clientY);
+      if (hit) {
+        // a function, so the flight target is re-projected on close
+        Lightbox.open(hit.kind, hit.key, null,
+          () => World.cardScreenRect(hit.card));
+      }
+    });
+
+    document.getElementById('lockBtn').addEventListener('click', () => {
+      if (World.locked) document.exitPointerLock();
+      else wantLock();
+    });
 
     document.addEventListener('pointerlockchange', () => {
       World.locked = document.pointerLockElement === canvas;
@@ -158,9 +195,18 @@
 
     World.keys[e.code] = true;
 
+    /* Real movement input cancels a cinematic flight on the spot — the
+       camera stays exactly where it is and the keys take over. Nav keys
+       are not in this set: they retarget instead (handled below). */
+    if ((World.flight || World.introFlight) &&
+        ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+         'Space', 'ShiftLeft', 'ShiftRight'].includes(e.code)) {
+      World.cancelFlight('input');
+    }
+
     if (e.code in NAV_KEYS) {
       const node = DATA.nodes[NAV_KEYS[e.code]];
-      if (node) { World.teleportTo(node.id); UI.openPanel(node.id); }
+      if (node) World.flyTo(node.id);   // the flight opens the panel on approach
       e.preventDefault();
     }
 
@@ -169,6 +215,11 @@
        First Esc: release the mouse, keep the panel open so you can read/scroll.
        Second Esc: close the panel. */
     if (e.code === 'Escape') {
+      if (World.flight || World.introFlight) {
+        World.cancelFlight('input');
+        e.preventDefault();
+        return;
+      }
       const help = document.getElementById('help');
       if (help.classList.contains('open')) {
         help.classList.remove('open');
@@ -182,9 +233,7 @@
 
     if (e.code === 'KeyB') {
       const on = World.toggleBloom();
-      const b = document.getElementById('bloomBtn');
-      b.textContent = on ? 'FX ON' : 'FX OFF';
-      b.classList.toggle('off', !on);
+      if (window.UI && UI.syncFx) UI.syncFx(on);
     }
 
     if (e.code === 'KeyH' || e.code === 'Slash') {
@@ -193,6 +242,11 @@
 
     if (e.code === 'KeyM') {
       Audio2.toggle();
+    }
+
+    if (e.code === 'KeyL' && wantLock) {
+      if (World.locked) document.exitPointerLock();
+      else wantLock();
     }
 
     if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space',
@@ -217,7 +271,11 @@
       firstFrame = false;
       // tells the boot watchdog the scene really drew
       window.__FIRST_FRAME = true;
-      setTimeout(() => { UI.setProgress(100, 'Ready.'); UI.hideLoader(); }, 1200);
+      setTimeout(() => {
+        UI.setProgress(100, 'Ready.');
+        UI.hideLoader();
+        setTimeout(() => { if (World.ready) World.intro(); }, 1200);
+      }, 1200);
     }
   }
   loop();

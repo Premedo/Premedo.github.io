@@ -2,10 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Amirhossein Safaei — Cyberpunk 3D Portfolio</title>
-<meta name="description" content="Walkable 3D cyberpunk portfolio of Amirhossein Safaei — pro gamer, video editor and builder of Harmonia.">
-<meta name="theme-color" content="#04040a">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Amirhossein Safaei — Video Editor & Motion Designer</title>
+<meta name="description" content="Portfolio of Amirhossein Safaei — video editor and motion designer working in Premiere Pro, After Effects and Photoshop. Includes Harmonia, a music player for Linux, Windows and Android. Presented as a walkable 3D scene with five sections: About, Skills, Projects, Experience and Contact.">
+<meta property="og:title" content="Amirhossein Safaei — Video Editor & Motion Designer">
+<meta property="og:description" content="Video editing and motion design portfolio — Premiere Pro, After Effects, Photoshop, and the Harmonia music player.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://premedo.github.io/">
+<link rel="canonical" href="https://premedo.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0a0c10">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
@@ -13,25 +19,23 @@
      visitor a 404 on /favicon.ico, and on GitHub Pages that 404 is served as a
      full HTML error page. A data URI has no request at all and no extra file to
      keep in sync. -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2304040a'/%3E%3Ctext x='16' y='22' font-family='Verdana,sans-serif' font-size='16' font-weight='bold' text-anchor='middle' fill='%2300f5ff'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0c10'/%3E%3Ctext x='16' y='22' font-family='Verdana,sans-serif' font-size='16' font-weight='bold' text-anchor='middle' fill='%23c8a96a'%3EA%3C/text%3E%3C/svg%3E">
 
-<!-- ░░ FONTS LOAD ASYNCHRONOUSLY — DO NOT MAKE THIS BLOCKING ░░
-     A plain <link rel="stylesheet"> to fonts.googleapis.com is RENDER
-     BLOCKING. When the phone is on a LAN with no internet route (the usual
-     case when it talks to a PC running a local server), that request does not
-     fail fast — it hangs until the OS times out, which can be 30+ seconds of
-     completely blank page. The site must never wait on a font.
-     media="print" makes the browser fetch it without blocking; onload flips it
-     to "all" if and when it actually arrives. -->
-<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" media="print" onload="this.media='all'"
-      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap">
+<!-- ░░ FONTS ARE SELF-HOSTED ░░
+     Manrope / Inter / JetBrains Mono live in assets/fonts/ as woff2 and are
+     declared with @font-face in css/style.css. No third-party font requests:
+     nothing external can hang the first paint. The two faces used above the
+     fold are preloaded; the rest stream in with font-display:swap. -->
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/fonts/manrope-700.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/fonts/manrope-600.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/fonts/inter-400.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/fonts/inter-500.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/fonts/jetbrains-mono-400.woff2">
 <link rel="stylesheet" href="./css/style.css">
 
 <!-- ░░ BOOT GUARD — must be the FIRST script on the page ░░
      A phone has no console you can open. Without this, any error (a parse
-     error in a vendor file, a driver refusing WebGL, a missing file) leaves
+     error in a vendor file, a driver refusing 3D graphics, a missing file) leaves
      the loader spinning forever and the visitor sees nothing. This installs
      a catch-all BEFORE anything else runs, and a watchdog that fires if the
      first rendered frame never arrives. -->
@@ -68,8 +72,8 @@
     var bar = document.getElementById('loadBar');
     var stat = document.getElementById('loadStat');
 
-    if (bar) bar.style.background = '#ff5c7a';
-    if (stat) { stat.textContent = title; stat.style.color = '#ff5c7a'; }
+    if (bar) bar.style.background = '#d97a7a';
+    if (stat) { stat.textContent = title; stat.style.color = '#d97a7a'; }
 
     var gpu = window.GPU || {};
     var lines = [
@@ -83,7 +87,7 @@
       'url     : ' + location.href,
       'THREE   : ' + (typeof THREE === 'undefined' ? 'NOT LOADED' :
         ('r' + THREE.REVISION)),
-      'webgl   : ' + (gpu.ok === true ? 'yes' : gpu.ok === false ?
+      '3d gfx  : ' + (gpu.ok === true ? 'yes' : gpu.ok === false ?
         ('NO — ' + (gpu.reason || '?')) : 'not probed'),
       'gpu     : ' + (gpu.renderer || 'unknown'),
       'uniforms: ' + (gpu.fragUniforms || '?'),
@@ -102,31 +106,31 @@
     if (box) {
       box.setAttribute('style',
         'position:fixed;inset:0;z-index:99999;display:block;overflow:auto;'
-        + 'background:#04040a;color:#e9ecff;padding:18px;'
+        + 'background:#0a0c10;color:#ecebe6;padding:18px;'
         + 'font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;'
         + 'line-height:1.5');
       var card = box.firstElementChild;
       if (card) {
         card.setAttribute('style',
-          'max-width:640px;margin:0 auto;border:1px solid #ff5c7a;'
-          + 'border-radius:10px;padding:18px;background:#0a0a14');
+          'max-width:640px;margin:0 auto;border:1px solid #d97a7a;'
+          + 'border-radius:10px;padding:18px;background:#10131a');
       }
       var h = box.getElementsByTagName('h3')[0];
       if (h) h.setAttribute('style',
-        'color:#ff5c7a;font-size:15px;margin:0 0 12px;letter-spacing:.12em');
+        'color:#d97a7a;font-size:15px;margin:0 0 12px;letter-spacing:.12em');
       if (pre) pre.setAttribute('style',
         'white-space:pre-wrap;word-break:break-word;font-size:12px;'
-        + 'color:#b9c0e0;background:#000;border:1px solid #222;border-radius:6px;'
+        + 'color:#ecebe6;background:#000;border:1px solid #222;border-radius:6px;'
         + 'padding:11px;margin:0 0 14px');
       var ps = box.getElementsByTagName('p');
       for (var i = 0; i < ps.length; i++) {
-        ps[i].setAttribute('style', 'color:#8d93b5;font-size:13px;margin:0 0 12px');
+        ps[i].setAttribute('style', 'color:#8f939c;font-size:13px;margin:0 0 12px');
       }
       var as = box.getElementsByTagName('a');
       for (var j = 0; j < as.length; j++) {
         as[j].setAttribute('style',
           'display:block;text-align:center;padding:13px;margin:0 0 9px;'
-          + 'border:1px solid #00f5ff;border-radius:8px;color:#00f5ff;'
+          + 'border:1px solid #c8a96a;border-radius:8px;color:#c8a96a;'
           + 'text-decoration:none;font-weight:700;letter-spacing:.08em');
       }
     }
@@ -189,9 +193,10 @@
       + (isFile
         ? 'You opened index.html on its own. This version is a FOLDER: '
           + 'index.html only works when css/, js/, vendor/ and assets/ sit right '
-          + 'next to it.\n\nUse the SINGLE-FILE build instead — the .html file '
-          + 'that is ~760 KB on its own. It contains everything and needs no '
-          + 'folder and no server.'
+          + 'next to it.\n\nThere is no single-file version of this build. '
+          + 'Keep the whole folder together, then either open index.html from '
+          + 'inside the folder or serve the folder with `python -m http.server` '
+          + '(or `npx http-server`).'
         : 'The server is not serving the whole folder. Start it from the '
           + 'directory that contains index.html.')
     );
@@ -215,8 +220,7 @@
        themselves on screen above the error. Hide them explicitly (inline, since
        the classes that would hide them live in the missing stylesheet) so the
        only thing on screen is the explanation. */
-    var junk = ['loader', 'hud', 'help', 'mobileBar', 'scene', 'cursor',
-                'cursorDot', 'radar'];
+    var junk = ['loader', 'hud', 'help', 'mobileBar', 'scene', 'radar'];
     for (var k = 0; k < junk.length; k++) {
       var el = document.getElementById(junk[k]);
       if (el) el.style.display = 'none';
@@ -233,40 +237,37 @@
 </head>
 <body>
 
-<!-- ░░ custom cursor (desktop only) ░░ -->
-<div class="cursor" id="cursor"></div>
-<div class="cursor-dot" id="cursorDot"></div>
-
 <!-- ░░ loader ░░ -->
 <div class="loader" id="loader">
   <div class="loader-inner">
-    <h1 class="brand">AMIRHOSSEIN<span>.dev</span></h1>
-    <p class="brand-sub" id="brandSub">INITIALIZING NEON DISTRICT · BUILD v1.1</p>
+    <h1 class="brand">Amirhossein Safaei</h1>
+    <p class="brand-sub" id="brandSub">Loading portfolio</p>
     <div class="load-track"><i id="loadBar"></i></div>
-    <p class="load-stat" id="loadStat">Booting…</p>
+    <p class="load-stat" id="loadStat">Loading scene</p>
   </div>
-  <div class="scanlines"></div>
   <div class="vignette"></div>
 </div>
 
 <!-- ░░ 3D canvas ░░ -->
 <canvas id="scene"></canvas>
-<div class="scanlines slim"></div>
 <div class="vignette"></div>
+<div class="cine-bar cine-top" id="cineTop"></div>
+<div class="cine-bar cine-bot" id="cineBot"></div>
+<div class="cine-fade" id="cineFade"></div>
 
 <!-- ░░ HUD ░░ -->
 <div class="hud hidden" id="hud">
 
   <header class="topbar">
     <div class="logo">
-      <h1>AMIRHOSSEIN<span>.dev</span></h1>
-      <span class="logo-sub" id="buildTag">CYBERPUNK PORTFOLIO · v1.1</span>
+      <h1>Amirhossein Safaei</h1>
+      <span class="logo-sub" id="buildTag">Video Editor · Motion Designer</span>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="topright">
-      <button class="chip" id="musicBtn" title="Music (M)" aria-pressed="false">MUSIC</button>
-      <button class="chip" id="bloomBtn" title="Toggle effects (B)">FX ON</button>
-      <button class="chip" id="helpBtn" title="Controls (H)">?</button>
+      <button class="chip icon" id="musicBtn" title="Sound (M)" aria-label="Sound off" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path class="wv" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="wv" d="M18.2 6a9 9 0 0 1 0 12"/><line class="slash" x1="3" y1="3" x2="21" y2="21"/></svg></button>
+      <button class="chip" id="lockBtn" title="Walk mode — pointer lock (L)" aria-label="Walk mode — pointer lock"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+      <button class="chip" id="helpBtn" title="Controls (H)" aria-label="Help and controls">?</button>
     </div>
   </header>
 
@@ -282,21 +283,35 @@
 
   <div class="panels" id="panels"></div>
 
-  <!-- desktop key hints -->
-  <div class="hint" id="hint">
-    <div class="keys">
-      <span class="k">W</span><span class="k">A</span><span class="k">S</span><span class="k">D</span>
-      <span class="kl">MOVE</span>
+  <!-- Bottom-centre stack: the first-visit hint, the Back-to-overview
+       button and the key-hint bar live in ONE flex column, so they can
+       never overlap each other at any viewport — the column grows upward
+       from the bottom edge and hidden children take no space. -->
+  <div class="bottom-stack">
+    <!-- one-time first-visit hint: shown until dismissed (localStorage),
+         never gates input — the scene works without it -->
+    <div class="first-hint hidden" id="firstHint" role="note">
+      <div class="fh-lines">
+        <p>Click a section name to fly there</p>
+        <p>Drag to look around · Scroll to move</p>
+      </div>
+      <button class="fh-x" id="firstHintX" aria-label="Dismiss hint">✕</button>
     </div>
-    <div class="keys"><span class="k wide">MOUSE</span><span class="kl">LOOK</span></div>
-    <div class="keys"><span class="k wide">SHIFT</span><span class="kl">SPRINT</span></div>
-    <div class="keys"><span class="k">1</span>–<span class="k">5</span><span class="kl">WARP</span></div>
-    <div class="keys"><span class="k wide">ESC</span><span class="kl">RELEASE</span></div>
-  </div>
 
-  <div class="locknote" id="lockNote">
-    <span class="pulse"></span>
-    CLICK TO ENTER · WASD TO WALK
+    <button class="chip overview-btn hidden" id="overviewBtn" aria-label="Back to overview">← Back to overview</button>
+
+    <!-- desktop key hints -->
+    <div class="hint" id="hint">
+      <div class="keys"><span class="k wide">DRAG</span><span class="kl">LOOK</span></div>
+      <div class="keys"><span class="k wide">SCROLL</span><span class="kl">MOVE</span></div>
+      <div class="keys"><span class="k">1</span>–<span class="k">5</span><span class="kl">SECTIONS</span></div>
+      <div class="keys">
+        <span class="k">W</span><span class="k">A</span><span class="k">S</span><span class="k">D</span>
+        <span class="kl">WALK</span>
+      </div>
+      <div class="keys"><span class="k wide">L</span><span class="kl">WALK MODE</span></div>
+      <div class="keys"><span class="k wide">ESC</span><span class="kl">RELEASE</span></div>
+    </div>
   </div>
 </div>
 
@@ -331,15 +346,16 @@
   <div class="help-card">
     <h3>DESKTOP</h3>
     <table>
-      <tr><td><b>W A S D</b></td><td>Walk</td></tr>
-      <tr><td><b>Mouse</b></td><td>Look around</td></tr>
-      <tr><td><b>Click a card</b></td><td>Open it full size</td></tr>
-      <tr><td><b>Shift</b></td><td>Sprint</td></tr>
-      <tr><td><b>1 – 5</b></td><td>Warp to a zone</td></tr>
+      <tr><td><b>Section menu / 1 – 5</b></td><td>Fly to a section</td></tr>
+      <tr><td><b>Drag</b></td><td>Look around</td></tr>
+      <tr><td><b>Scroll</b></td><td>Move forward / back</td></tr>
+      <tr><td><b>Click a label or card</b></td><td>Fly there / open it full size</td></tr>
+      <tr><td><b>W A S D</b> + <b>L</b></td><td>Walk mode (pointer lock) — optional</td></tr>
+      <tr><td><b>Shift</b></td><td>Sprint (walk mode)</td></tr>
       <tr><td><b>B</b></td><td>Toggle effects</td></tr>
-      <tr><td><b>M</b></td><td>Music on / off</td></tr>
+      <tr><td><b>M</b></td><td>Sound on / off</td></tr>
       <tr><td><b>H</b> / <b>?</b></td><td>This panel</td></tr>
-      <tr><td><b>Esc</b></td><td>Release mouse / close</td></tr>
+      <tr><td><b>Esc</b></td><td>Cancel flight · release mouse · close</td></tr>
     </table>
     <h3>PHONE</h3>
     <table>
@@ -350,7 +366,10 @@
       <tr><td><b>Double-tap</b></td><td>Open / close panel</td></tr>
     </table>
     <h3>TIP</h3>
-    <p>Walk into a glowing pillar and its panel opens by itself. The card stands always turn to face you, so text is never reversed. Tap or click any card — in a panel or out in the gallery ring — to blow it up in the middle of the screen.</p>
+    <p>Walk into a section and its panel opens by itself. The card stands always turn to face you, so text is never reversed. Select any card — in a panel or out in the gallery — to view it full size in the centre of the screen.</p>
+    <h3>DISPLAY</h3>
+    <p>Reduce visual effects (post-processing) if the scene feels heavy on your device. Shortcut: <b>B</b>.</p>
+    <button class="btn" id="fxToggle" aria-pressed="false">Reduce effects: Off</button>
     <button class="btn" onclick="document.getElementById('help').classList.remove('open')">GOT IT</button>
   </div>
 </div>
@@ -377,14 +396,12 @@
     <div class="lb-art" id="lbArt">
       <!-- the card's canvas is MOVED in here on open and put back on close, so
            there is never a second copy to keep in sync -->
-      <span class="lb-scan" aria-hidden="true"></span>
-      <span class="lb-rgb" aria-hidden="true"></span>
-      <span class="lb-wipe" aria-hidden="true"></span>
     </div>
     <figcaption class="lb-meta">
       <h3 id="lbTitle">—</h3>
       <p class="lb-sub" id="lbSub"></p>
       <p class="lb-note" id="lbNote"></p>
+      <a class="btn lb-link" id="lbLink" target="_blank" rel="noopener noreferrer" hidden>Open</a>
       <span class="lb-tag" id="lbTag" hidden>PHOTO</span>
     </figcaption>
     <button class="lb-x" id="lbClose" aria-label="close">✕</button>
@@ -392,7 +409,16 @@
 </div>
 
 <noscript>
-  <div class="noscript">This portfolio is a real-time 3D scene — please enable JavaScript.</div>
+  <div class="noscript">
+    <p>This portfolio is a real-time 3D scene — please enable JavaScript. You can still reach Amirhossein Safaei (Video Editor · Motion Designer) directly:</p>
+    <ul>
+      <li>Email: <a href="mailto:AmirhosseinSafaeiOG@gmail.com">AmirhosseinSafaeiOG@gmail.com</a></li>
+      <li>GitHub: <a href="https://github.com/Amirhossein41148" target="_blank" rel="noopener noreferrer">Amirhossein41148</a></li>
+      <li>LinkedIn: <a href="https://www.linkedin.com/in/amirhossein-safaei-dev/" target="_blank" rel="noopener noreferrer">amirhossein-safaei-dev</a></li>
+      <li>Telegram: <a href="https://t.me/AmirPrem" target="_blank" rel="noopener noreferrer">@AmirPrem</a></li>
+      <li>Showreel: <a href="https://drive.google.com/drive/folders/1jG21p7V88Bb3mU19w3qpWWd9RhHCb7Wn" target="_blank" rel="noopener noreferrer">Video Editing Samples — Google Drive folder</a></li>
+    </ul>
+  </div>
 </noscript>
 
 <!-- ░░ boot error card — replaces the old silent black screen ░░ -->
@@ -406,13 +432,13 @@
     </p>
     <a class="btn" id="beLowLink" href="?fx=low">RELOAD IN LOW QUALITY</a>
     <p class="be-hint small">
-      Still nothing? Your browser may not support WebGL. Chrome or Firefox,
+      Still nothing? Your browser may not support 3D graphics. Chrome or Firefox,
       updated, with hardware acceleration enabled, is the safest combination.
     </p>
   </div>
 </div>
 
-<!-- ░░ three.js core + postprocessing (bundled — works offline) ░░ -->
+<!-- ░░ 3D engine core + postprocessing (bundled — works offline) ░░ -->
 <script src="./vendor/three.min.js"></script>
 <script src="./vendor/EffectComposer.js"></script>
 <script src="./vendor/RenderPass.js"></script>
@@ -420,13 +446,12 @@
 <script src="./vendor/CopyShader.js"></script>
 <script src="./vendor/LuminosityHighPassShader.js"></script>
 <script src="./vendor/UnrealBloomPass.js"></script>
-<script src="./vendor/RGBShiftShader.js"></script>
-<script src="./vendor/FilmShader.js"></script>
 
 <!-- ░░ app ░░ -->
 <script src="./js/data.js"></script>
-<!-- Generated by `npm run photos:bake` — your assets/ pictures as data URIs.
-     Required for the 3D card stands: WebGL refuses a texture that came from a
+<!-- Generated file — see README.md, "Card photos", for the baking procedure
+     that turns your assets/ pictures into the data URIs below.
+     Required for the 3D card stands: the 3D engine refuses a texture that came from a
      file:// image, and a data: URI is the only form that is accepted both from
      file:// and from a server. Loaded before world.js, which reads PHOTOS. -->
 <script src="./js/photos.js"></script>
